@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cape Town AI Tracker 2026</title>
+  <meta name="description" content="Interactive, source-linked dashboard of AI startup funding in Cape Town, South Africa, in 2026.">
+  <meta property="og:title" content="Cape Town AI Tracker 2026">
+  <meta property="og:description" content="Where Cape Town's AI startups are, what they've raised, and how it compares nationally. Every figure is linked to its source.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b6e69">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b6e69'/%3E%3Cpath d='M6 22 L12 12 L16 18 L20 9 L26 22 Z' fill='%23fff'/%3E%3C/svg%3E">
+  <script>
+    // Set theme before paint to avoid a flash.
+    (function () {
+      var t = null; try { t = localStorage.getItem('ct-theme'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <div>
+        <p class="eyebrow">Portfolio project · data as of <time id="updated"></time></p>
+        <h1>Cape Town AI Tracker <span class="year">2026</span></h1>
+        <p class="lede">Where Cape Town's AI startups are, what they've raised, and how that compares nationally. Every figure links to its source. Rows without a source are not shown.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="copyLink" class="btn">Copy link to this view</button>
+        <button type="button" id="themeToggle" class="btn btn-ghost" aria-pressed="false">Dark mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+    <div id="dataNotice" class="notice" hidden></div>
+
+    <section class="controls" aria-labelledby="filtersTitle">
+      <h2 id="filtersTitle" class="sr-only">Filters</h2>
+      <div class="field">
+        <label for="search">Search companies</label>
+        <input id="search" type="search" placeholder="e.g. Yazi" autocomplete="off">
+      </div>
+      <div class="field">
+        <span class="label" id="sectorLabel">Sector</span>
+        <div id="chips" class="chips" role="group" aria-labelledby="sectorLabel"></div>
+      </div>
+      <div class="field toggles">
+        <label class="check"><input type="checkbox" id="approxToggle"> Show approximate locations</label>
+        <label class="check"><input type="checkbox" id="heatToggle" checked> Heat layer</label>
+      </div>
+    </section>
+
+    <section aria-labelledby="kpiTitle">
+      <h2 id="kpiTitle" class="sr-only">Key figures for the current filter</h2>
+      <div class="kpis">
+        <div class="kpi"><span class="kpi-label">Total disclosed funding</span><span class="kpi-value" id="kpiTotal">—</span><span class="kpi-sub" id="kpiTotalSub"></span></div>
+        <div class="kpi"><span class="kpi-label">Funding rounds</span><span class="kpi-value" id="kpiRounds">—</span><span class="kpi-sub" id="kpiRoundsSub"></span></div>
+        <div class="kpi"><span class="kpi-label">Largest round</span><span class="kpi-value" id="kpiLargest">—</span><span class="kpi-sub" id="kpiLargestWho"></span></div>
+        <div class="kpi"><span class="kpi-label">Companies shown</span><span class="kpi-value" id="kpiCompanies">—</span><span class="kpi-sub" id="kpiCompaniesSub"></span></div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="mapTitle">
+      <div class="card-head">
+        <h2 id="mapTitle">Where they are</h2>
+        <p class="muted">Solid pins have a published street or suburb. Dashed pins only say "Cape Town", so they sit on one city-centre point and are grouped. They are off by default.</p>
+      </div>
+      <div class="map-layout">
+        <div id="map" role="region" aria-label="Map of AI startup locations in Cape Town. The same information is listed beside the map."></div>
+        <div class="map-side">
+          <h3>Legend</h3>
+          <ul id="legend" class="legend"></ul>
+          <h3>Locations</h3>
+          <ul id="locList" class="loc-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card" aria-labelledby="byStartupTitle">
+        <h2 id="byStartupTitle">Funding by startup</h2>
+        <div id="byStartup" class="bars"></div>
+      </section>
+      <section class="card" aria-labelledby="bySectorTitle">
+        <h2 id="bySectorTitle">Funding by sector</h2>
+        <div id="bySector" class="bars"></div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="timelineTitle">
+      <div class="card-head">
+        <h2 id="timelineTitle">Rounds by month, 2026</h2>
+        <p class="muted">Rounds whose month isn't public (e.g. Hyperion's) go in a separate "Month unknown" column instead of being placed in a guessed month.</p>
+      </div>
+      <div id="timeline" class="timeline"></div>
+    </section>
+
+    <section class="card" aria-labelledby="fundTitle">
+      <div class="card-head">
+        <h2 id="fundTitle">The proposed national AI fund</h2>
+        <p class="badge">Proposed, not yet operating</p>
+      </div>
+      <div class="fund-grid">
+        <div>
+          <p>President Ramaphosa has proposed an AI fund of <strong id="fundTotal"></strong> (about <strong id="fundUsd"></strong>). That is <em>rand</em> millions, not $200M. It is made up of:</p>
+          <ul id="fundParts" class="plain"></ul>
+          <p class="muted small" id="fundCaveat"></p>
+          <p id="fundPledges"></p>
+          <p><span id="fundGov"></span> <strong id="fundScope"></strong></p>
+          <p class="muted small" id="fundSource"></p>
+        </div>
+        <div class="whatif">
+          <h3 id="whatifTitle">What if more is pledged?</h3>
+          <label for="pledgeSlider">Extra pledges, hypothetical: <output id="pledgeOut" for="pledgeSlider">R0m</output></label>
+          <input type="range" id="pledgeSlider" min="0" max="175" step="5" value="0" aria-describedby="whatifNote">
+          <div class="meter" aria-hidden="true">
+            <span class="meter-confirmed" id="meterConfirmed"></span><span class="meter-hypo" id="meterHypo"></span>
+          </div>
+          <p id="whatifResult" aria-live="polite"></p>
+          <p class="muted small" id="whatifNote">Hypothetical. Only the pledges listed on the left are on record. Dollar figures use the rate implied by R200m ≈ $11.8M.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="compareTitle">
+      <h2 id="compareTitle">National comparison</h2>
+      <p class="insight" id="compareInsight"></p>
+      <div id="compare" class="bars"></div>
+      <p class="muted small" id="compareSource"></p>
+    </section>
+
+    <section class="card" aria-labelledby="tableTitle">
+      <h2 id="tableTitle">Every round</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-labelledby="tableTitle">
+        <table id="roundsTable">
+          <caption class="sr-only">Funding rounds, sortable. Use the column header buttons to sort.</caption>
+          <thead><tr>
+            <th scope="col" data-key="company"><button type="button">Company</button></th>
+            <th scope="col" data-key="sector"><button type="button">Sector</button></th>
+            <th scope="col" data-key="stage"><button type="button">Stage</button></th>
+            <th scope="col" data-key="amountUSD" class="num"><button type="button">Amount (USD)</button></th>
+            <th scope="col" data-key="date"><button type="button">Month</button></th>
+            <th scope="col" data-key="loc"><button type="button">Location</button></th>
+            <th scope="col">Lead investor</th>
+            <th scope="col">Notes</th>
+            <th scope="col">Source</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="methodTitle">
+      <h2 id="methodTitle">Method, exclusions and known gaps</h2>
+      <div class="method-grid">
+        <div>
+          <h3>How the data was built</h3>
+          <ul class="plain">
+            <li>Every round links to the article it came from. <span id="sourceCount"></span> sources were checked by hand against the article text on <time id="checkedOn"></time>.</li>
+            <li>Totals use disclosed amounts only. An undisclosed round is listed but never estimated. Where a source gives a range, the lower bound is used and the range is noted.</li>
+            <li>Month = the month of the announcement in the cited article. If the article doesn't say when the round happened, it goes under "Month unknown".</li>
+            <li>Sectors are this tracker's own grouping, based on how each source describes the company.</li>
+            <li>Only companies with a published street or suburb get a precise pin. The rest are shown at city level and left out of the heat layer.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Left out on purpose</h3>
+          <ul id="excluded" class="plain"></ul>
+          <h3>Known gaps</h3>
+          <ul id="gaps" class="plain"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Map data and tiles © OpenStreetMap contributors. Built with plain HTML, CSS and JavaScript.</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js" crossorigin=""></script>
+  <script src="data/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
