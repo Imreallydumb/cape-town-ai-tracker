@@ -11,7 +11,7 @@ Plain HTML, CSS and JavaScript, with no build step and no framework.
 - **$13.3M** in disclosed 2026 funding across **6** Cape Town AI rounds, plus **1** round whose amount wasn't disclosed (Yazi).
 - The largest round is **Cue's $5M** (July), ahead of **AI Diagnostics' R85m (~$4.5–5M)** pre-Series A (April).
 - Nationally, a single round dominates: Healthleap's **$38M** is about 70% of South Africa's ~$55M in disclosed AI funding. Without it, South Africa (~$17M) trails Egypt (~$22M) ([Launch Base Africa](https://launchbaseafrica.com/2026/11/03/south-africa-and-egypt-contest-africas-ai-funding-crown/)).
-- President Ramaphosa's proposed AI fund is **R200m (~$11.8M), not $200M**: R100m of venture capital plus a credit guarantee fund of similar size. So far only **R25m** (Andile Ngcaba) is pledged on record.
+- President Ramaphosa has proposed a **R100m** AI venture fund plus a credit guarantee fund of similar size: potentially **R200m (~$11.8M) combined, not $200M**. So far only **R25m** (Andile Ngcaba) is pledged on record.
 
 ## What makes it different: honest data handling
 This project treats "what we don't know" as a first-class feature.

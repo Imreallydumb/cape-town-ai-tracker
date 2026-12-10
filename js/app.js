@@ -390,6 +390,7 @@
   var F = D.fund, rate = F.totalZARm / F.usdM; // ZAR millions per USD million, implied by the brief
   var confirmedPledged = F.pledges.reduce(function (a, p) { return a + p.zarM; }, 0);
   $('#fundTotal').textContent = zar(F.totalZARm);
+  $('#fundVc').textContent = zar(F.parts[0].zarM);
   $('#fundUsd').textContent = '$' + F.usdM + 'M';
   F.parts.forEach(function (p) { $('#fundParts').appendChild(el('li', { text: zar(p.zarM) + ' ' + p.label.toLowerCase() })); });
   $('#fundCaveat').textContent = F.caveat || '';
